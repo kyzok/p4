@@ -1,0 +1,56 @@
+CACHE MANIFEST
+# kyzok v1 merged activation page — offline app shell for the PS4 browser (AppCache).
+# Bump the version line whenever any file listed below changes.
+# kyzok-shell-6
+
+CACHE:
+./
+index.html
+assets/css/mod.css
+assets/js/mod.js
+assets/img/favicon.svg
+includes/js/storage.js
+includes/js/testMode.js
+includes/js/firmware.js
+includes/js/utilities.js
+includes/js/HENs.js
+includes/js/checkFw.js
+includes/js/jailbreak.js
+includes/js/jailbreak-legacy.js
+includes/js/initial.js
+includes/js/cache.js
+includes/js/deliverPayload.js
+includes/js/payloadsList.js
+includes/js/design.js
+includes/js/language.js
+includes/js/languages/en.js
+includes/js/autoJbRetry.js
+includes/js/events.js
+includes/js/payloadsHandler.js
+includes/payloads/HEN/goldhen_v2.4b19.bin
+includes/payloads/Bins/elfldr.bin
+includes/payloads/Bins/elfldr.elf
+src/psfree-lapse/bundle.js
+src/wobkot/main.js
+src/wobkot/misc.js
+src/wobkot/thread.js
+src/wobkot/worker.js
+src/wobkot/userland.js
+src/wobkot/kernel.js
+src/wobkot/lapse.js
+src/wobkot/ps4/impl.js
+src/wobkot/ps4/afterglow.js
+src/slopkit-blackpool/main.js
+src/slopkit-blackpool/js/core.js
+src/slopkit-blackpool/js/int64.js
+src/slopkit-blackpool/js/jb.js
+src/slopkit-blackpool/js/mem.js
+src/slopkit-blackpool/js/ps4_offsets.js
+src/slopkit-blackpool/js/rpc_worker.js
+src/slopkit-blackpool/js/chain_afunix.js
+src/slopkit-blackpool/js/stages/01_fire_bh.js
+src/slopkit-blackpool/js/stages/02_hen_def.js
+src/kpatches/1404.bin
+
+NETWORK:
+*

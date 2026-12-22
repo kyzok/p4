@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" manifest="kyzok.manifest">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kyzok v1 — PS4 Activation</title>
+  <meta name="description" content="kyzok v1 — one-button PS4 activation with GoldHEN v2.4b19 for firmware 9.00 to 14.04. Open this page in the PS4 browser and press Activate.">
+  <meta name="theme-color" content="#080b10">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/mod.css">
+  <script>
+    // kyzok patch: the runtime CSS themes were pruned with the hidden WebKitty
+    // UI. Only the RTL language list is still read by language.js.
+    var rtlLangs = ["ar", "fa"];
+    try {
+      if (rtlLangs.indexOf(localStorage.getItem('language')) !== -1) {
+        document.dir = "rtl";
+      } else {
+        document.dir = "ltr";
+      }
+    } catch (e) {
+      document.dir = "ltr";
+    }
+  </script>
+  <script>
+    // kyzok cache watcher (ES5). AppCache progress must be captured from the
+    // start, so this runs in <head>. It toggles .kyzok-caching on <html> to
+    // show the cache loading screen; when the cache is ready (or unavailable)
+    // the activation screen shows instead.
+    (function () {
+      var ac = window.applicationCache;
+      var docEl = document.documentElement;
+      var isPS4 = navigator.userAgent.indexOf('PlayStation 4') !== -1;
+      var poll = null;
+      var guard = null;
+      var cache = {
+        supported: !!ac,
+        state: 'ready',
+        loaded: 0,
+        total: 0,
+        percent: 0,
+        message: 'Offline cache ready.',
+        listeners: []
+      };
+      window.__kyzokCache = cache;
+
+      function emit() {
+        for (var i = 0; i < cache.listeners.length; i++) {
+          try { cache.listeners[i](cache); } catch (e) {}
+        }
+      }
+      cache.onChange = function (fn) {
+        if (typeof fn === 'function') {
+          cache.listeners.push(fn);
+          try { fn(cache); } catch (e) {}
+        }
+      };
+
+      function showLoadingClass() {
+        if ((' ' + docEl.className + ' ').indexOf(' kyzok-caching ') === -1) {
+          docEl.className = docEl.className ? docEl.className + ' kyzok-caching' : 'kyzok-caching';
+        }
+      }
+      function clearLoadingClass() {
+        docEl.className = (' ' + docEl.className + ' ').replace(/ kyzok-caching /g, ' ').replace(/^\s+|\s+$/g, '');
+      }
+      function stopTimers() {
+        if (guard) { clearTimeout(guard); guard = null; }
+        if (poll) { clearInterval(poll); poll = null; }
+      }
+      function armGuard(ms) {
+        if (guard) { clearTimeout(guard); }
+        guard = setTimeout(function () {
+          guard = null;
+          if (cache.state === 'loading') {
+            cache.state = 'error';
+            cache.message = 'Offline cache did not finish. You can continue online.';
+            stopTimers();
+            clearLoadingClass();
+            emit();
+          }
+        }, ms || 20000);
+      }
+      function finish(message) {
+        stopTimers();
+        cache.state = 'ready';
+        cache.percent = 100;
+        cache.message = message || 'Offline cache ready.';
+        clearLoadingClass();
+        emit();
+      }
+      function fail(message) {
+        stopTimers();
+        cache.state = 'error';
+        cache.message = message || 'Offline cache unavailable. Keep the connection for this run.';
+        clearLoadingClass();
+        emit();
+      }
+      function startLoading(message) {
+        cache.state = 'loading';
+        if (message) { cache.message = message; }
+        showLoadingClass();
+        emit();
+      }
+      function checkFinalStatus() {
+        if (!ac || cache.state !== 'loading') { return; }
+        if (ac.status === 1) {
+          finish('Offline cache ready.');
+        } else if (ac.status === 4) {
+          try { ac.swapCache(); } catch (e) {}
+          finish('Offline cache updated.');
+        }
+      }
+
+      if (ac) {
+        if (ac.status === 1) {
+          cache.state = 'ready';
+          cache.percent = 100;
+          cache.message = 'Offline cache ready.';
+        } else if (ac.status === 4) {
+          try { ac.swapCache(); } catch (e1) {}
+          cache.state = 'ready';
+          cache.percent = 100;
+          cache.message = 'Offline cache updated.';
+        } else if (isPS4) {
+          if (navigator.onLine === false) {
+            // The page was served from the offline cache (or the console has no
+            // network); there is nothing to download, so show Activate at once.
+            cache.state = 'ready';
+            cache.percent = 100;
+            cache.message = 'Offline cache ready.';
+          } else {
+            cache.state = 'loading';
+            cache.message = 'Preparing the offline cache...';
+            showLoadingClass();
+            armGuard(20000);
+            poll = setInterval(function () {
+              if (!ac || cache.state !== 'loading') {
+                if (poll) { clearInterval(poll); poll = null; }
+                return;
+              }
+              checkFinalStatus();
+            }, 500);
+          }
+        } else {
+          cache.state = 'ready';
+          cache.percent = 100;
+          cache.message = 'Offline cache ready.';
+        }
+
+        if (ac.addEventListener) {
+          ac.addEventListener('checking', function () {
+            if (cache.state === 'loading') {
+              startLoading('Checking for updates...');
+              armGuard(30000);
+            }
+          }, false);
+          ac.addEventListener('downloading', function () {
+            // Also runs when an already cached page finds a newer manifest, so
+            // the counter appears for updates too (the state may be 'ready').
+            cache.loaded = 0;
+            cache.total = 0;
+            cache.percent = 0;
+            startLoading('Downloading the offline cache...');
+            armGuard(60000);
+          }, false);
+          ac.addEventListener('progress', function (e) {
+            var loaded = (e && typeof e.loaded === 'number') ? e.loaded : 0;
+            var total = (e && typeof e.total === 'number') ? e.total : 0;
+            cache.loaded = loaded;
+            cache.total = total;
+            if (total > 0) {
+              cache.percent = Math.floor((loaded / total) * 100);
+              if (cache.percent < 0) { cache.percent = 0; }
+              if (cache.percent > 100) { cache.percent = 100; }
+              cache.message = 'Caching files ' + loaded + ' / ' + total;
+            } else if (loaded > 0) {
+              cache.message = 'Caching files (' + loaded + ')';
+            } else {
+              cache.message = 'Downloading the offline cache...';
+            }
+            if (cache.state !== 'loading') {
+              cache.state = 'loading';
+              showLoadingClass();
+            }
+            armGuard(60000);
+            emit();
+          }, false);
+          ac.addEventListener('cached', function () {
+            finish('Offline cache ready.');
+          }, false);
+          ac.addEventListener('noupdate', function () {
+            finish('Offline cache ready.');
+          }, false);
+          ac.addEventListener('updateready', function () {
+            try { ac.swapCache(); } catch (e2) {}
+            finish('Offline cache updated.');
+          }, false);
+          ac.addEventListener('error', function () {
+            if (cache.state === 'loading') {
+              fail('Offline cache unavailable. Keep the connection for this run.');
+            }
+          }, false);
+          ac.addEventListener('obsolete', function () {
+            if (cache.state === 'loading') {
+              fail('Offline cache was removed. Reload online to cache it again.');
+            }
+          }, false);
+        }
+      }
+
+      if (window.addEventListener) {
+        window.addEventListener('load', checkFinalStatus, false);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div class="page">
+    <main class="stage" id="main">
+      <div class="card">
+        <h1 class="logo" aria-label="kyzok v1">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false">
+              <rect width="32" height="32" rx="9" fill="currentColor"/>
+              <path d="M10.5 8.5v15M10.5 17l7.6-8.5M13.8 14.7L22 23.5" fill="none" stroke="#080b10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span><span class="logo-name">kyzok</span><span class="logo-badge">v1</span>
+        </h1>
+
+        <div id="cache-screen" class="cache-screen">
+          <p class="cache-title" id="cache-title">Loading offline cache</p>
+          <div class="cache-bar" id="cache-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="cache-fill" id="cache-fill"></div>
+          </div>
+          <p class="cache-percent" id="cache-percent">0%</p>
+          <p class="cache-status" id="cache-status" role="status" aria-live="polite">Preparing the offline cache...</p>
+          <p class="cache-hint">Stay online and keep this page open until the cache is ready. It downloads once and then works offline.</p>
+        </div>
+
+        <div id="activation-screen">
+          <button id="activate-btn" class="activate" type="button" data-state="blocked" disabled>Activate</button>
+          <div id="activation-progress" class="act-progress hidden" data-state="idle" role="group" aria-label="Activation progress">
+            <div class="act-head">
+              <span id="act-stage" class="act-stage">Waiting</span>
+              <span id="act-percent" class="act-percent">0%</span>
+            </div>
+            <div class="act-bar" id="act-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="act-fill" id="act-fill"></div>
+            </div>
+            <p id="act-detail" class="act-detail" aria-live="polite"></p>
+          </div>
+          <p id="activate-note" class="note" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p class="thanks">Special thanks to the developers</p>
+      <p class="credits">WebKitty — ArabPixel · GoldHEN — SiSTRo · PSFree Lapse — Al-Azif · Afterglow &amp; Wobkot — well0nez, ufm42 · Slopkit &amp; Relapse — Raw Game · 1404hen — SaudiDos</p>
+    </footer>
+  </div>
+
+  <!-- Hidden WebKitty runtime DOM. The visible UI above is the only thing the
+       user sees; these nodes satisfy the vendored runtime's getElementById
+       lookups while the whole wrapper stays display:none. The real exploit
+       chain runs on this same page when Activate is pressed. -->
+  <div id="webkitty-runtime" class="hidden mainContainer" aria-hidden="true">
+    <section id="initial-screen">
+      <div id="ps-logo-container"></div>
+      <span id="click-to-start-text"></span>
+      <button id="stopAutoJb" type="button" class="hidden">Stop Auto Jailbreak</button>
+      <p id="PS4FW">-</p>
+      <p id="exploitChainLabel">-</p>
+      <div id="choosejb-initial">
+        <h3>Choose your HEN flavor</h3>
+        <label id="goldhen-label-initial"><input type="radio" name="hen" value="GoldHEN"></label>
+        <label id="PS4HEN-label-initial"><input type="radio" name="hen" value="PS4HEN"></label>
+        <label id="nexHEN-label-initial"><input type="radio" name="hen" value="nexHEN"></label>
+      </div>
+    </section>
+
+    <section id="exploit-main-screen">
+      <div id="exploitContainer">
+        <div id="exploit-status-panel">
+          <div>
+            <h2 id="state">Exploit status</h2>
+            <button id="successRate" type="button">Success rate</button>
+          </div>
+          <div id="DebugConsole"><pre id="console"><center>--</center></pre></div>
+          <div id="henSelection">
+            <label id="goldhen-label-exploit"><input type="radio" name="hen2" value="GoldHEN"></label>
+            <label id="PS4HEN-label-exploit"><input type="radio" name="hen2" value="PS4HEN"></label>
+            <label id="nexHEN-label-exploit"><input type="radio" name="hen2" value="nexHEN"></label>
+          </div>
+          <div id="exploitActions">
+            <button id="exploitRun" type="button"><span id="exploitRunLabel">Click to start</span></button>
+            <button id="autoJbTempStop" type="button" class="hidden">Pause Auto-Jailbreak Retries</button>
+          </div>
+        </div>
+
+        <div id="payloadsSection">
+          <h2 id="payloads-section-title">Payloads</h2>
+          <input type="text" id="ps4IpInput" class="hidden" placeholder="PS4 IP Address">
+          <select id="ps4FwSelect" class="hidden"></select>
+          <div id="payloadsGrid">
+            <button id="tools-tab" type="button">Tools</button>
+            <button id="homebrew-tab" type="button">Homebrew</button>
+            <button id="linux-tab" type="button">Linux</button>
+            <div id="advancedPayloadsTab" class="hidden"><button id="advanced-tab" type="button">Advanced</button></div>
+            <div id="customPayloadsTab" class="hidden"><button id="custom-tab" type="button">Custom</button></div>
+            <input type="checkbox" id="advancedPayloadsInput">
+            <div id="tools" class="hidden"></div>
+            <div id="homebrew" class="hidden"></div>
+            <div id="linux" class="hidden"></div>
+            <div id="advanced" class="hidden"></div>
+            <div id="custom" class="hidden">
+              <p id="customPayloadUpload">Upload a custom payload file</p>
+              <input type="file" id="customPayloadInput" accept=".bin,.elf">
+              <button id="sendCustomPayloadBtn" type="button">Send</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Global error tracker (kept from WebKitty's index.html).
+    function reportGlobalError(title, details) {
+      var errorConsole = document.getElementById('console');
+      if (!errorConsole) return;
+
+      if (errorConsole.textContent.trim() === '--') {
+        errorConsole.textContent = '';
+      }
+
+      var entry = document.createElement('span');
+      entry.style.color = '#f87171';
+      entry.style.whiteSpace = 'pre-wrap';
+      entry.textContent = title + '\n' + details + '\n\n';
+      errorConsole.appendChild(entry);
+
+      var consolePanel = document.getElementById('DebugConsole');
+      if (consolePanel) consolePanel.scrollTop = consolePanel.scrollHeight;
+    }
+
+    window.onerror = function (msg, url, lineno, colno, error) {
+      var stack = error && error.stack ? error.stack : 'No stack trace';
+      var details = 'URL: ' + url + '\nLine: ' + lineno + ', Col: ' + colno + '\n\n' + stack;
+      if (window.console && console.error) console.error('[onerror]', msg, url, lineno, colno, stack);
+      reportGlobalError('Error: ' + msg, details);
+      // kyzok: surface the error on the activation card while a chain runs.
+      if (window.KYZOK_MOD && typeof window.KYZOK_MOD.onRuntimeError === 'function') {
+        try { window.KYZOK_MOD.onRuntimeError('Runtime error: ' + msg); } catch (eK) {}
+      }
+      return true;
+    };
+
+    if (window.addEventListener) {
+      // kyzok: also keep listening after a chain replaces window.onerror.
+      window.addEventListener('error', function (event) {
+        if (!event || (event.target && event.target !== window)) return;
+        var errMsg = event.message || (event.error && event.error.message) || 'Unknown script error';
+        if (window.KYZOK_MOD && typeof window.KYZOK_MOD.onRuntimeError === 'function') {
+          try { window.KYZOK_MOD.onRuntimeError('Runtime error: ' + errMsg); } catch (eK2) {}
+        }
+      }, false);
+
+      window.addEventListener('unhandledrejection', function (event) {
+        var reason = event.reason;
+        var msg = reason instanceof Error
+          ? reason.message + '\n\nStack:\n' + reason.stack
+          : String(reason);
+        if (window.console && console.error) console.error('[unhandledrejection]', reason);
+        reportGlobalError('Unhandled Promise Rejection:', msg);
+        if (window.KYZOK_MOD && typeof window.KYZOK_MOD.onRuntimeError === 'function') {
+          try {
+            window.KYZOK_MOD.onRuntimeError('Unhandled error in the exploit chain: ' +
+              (reason && reason.message ? reason.message : String(reason)));
+          } catch (eK3) {}
+        }
+      });
+    }
+
+    window.entrypoint672_result = 0;
+    window.exploitsetup672_result = 0;
+  </script>
+
+  <!-- WebKitty runtime (flat layout: ./includes and ./src resolve from this page) -->
+  <script src="./includes/js/storage.js"></script>
+  <script src="./includes/js/testMode.js"></script>
+  <script src="./includes/js/firmware.js"></script>
+  <script src="./includes/js/utilities.js"></script>
+  <script src="./includes/js/HENs.js"></script>
+  <script src="./includes/js/checkFw.js"></script>
+  <!-- Choose jailbreak.js or jailbreak-legacy.js for older browsers, generated with Babel -->
+  <script id="main-logic-loader">
+    (function () {
+      var isModern = 'noModule' in document.createElement('script');
+      var scriptPath = isModern ? './includes/js/jailbreak.js' : './includes/js/jailbreak-legacy.js';
+      document.write('<script src="' + scriptPath + '"><\/script>');
+    })();
+  </script>
+  <script src="./includes/js/initial.js"></script>
+  <script src="./includes/js/cache.js"></script>
+  <script src="./includes/js/deliverPayload.js"></script>
+  <script src="./includes/js/payloadsList.js"></script>
+  <script src="./includes/js/design.js"></script>
+  <script src="./includes/js/language.js"></script>
+  <script src="./includes/js/autoJbRetry.js"></script>
+  <script src="./includes/js/events.js"></script>
+  <script src="./includes/js/payloadsHandler.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.abortLoading) return;
+      if (typeof loadSettings === 'function') {
+        loadSettings();
+      }
+    });
+  </script>
+  <script src="assets/js/mod.js"></script>
+</body>
+</html>

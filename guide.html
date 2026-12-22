@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>kyzok v1 — PS4 exploit &amp; GoldHEN field guide (9.00–14.04)</title>
+  <meta name="description" content="The kyzok v1 field guide: every public PS4 exploit route from firmware 9.00 to 14.04 — browser chains, PPPwn, BD-JB and the 14.04 one-button HEN — with GoldHEN v2.4b19 support. For the local host that actually runs a chain, open the mod host.">
+  <meta name="theme-color" content="#080b10">
+  <meta property="og:title" content="kyzok v1 — PS4 exploit &amp; GoldHEN map (9.00–14.04)">
+  <meta property="og:description" content="27 PS4 firmware versions. One clear path for each. Browser routes, wired PPPwn, BD-JB discs and the new 14.04 one-button HEN.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preload" href="assets/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- ============================== HEADER ============================== -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="kyzok v1 — back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <rect width="32" height="32" rx="9" fill="currentColor"/>
+            <path d="M10.5 8.5v15M10.5 17l7.6-8.5M13.8 14.7L22 23.5" fill="none" stroke="#080b10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">kyzok</span>
+        <span class="brand-badge">v1</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-label">Menu</span>
+        <span class="nav-toggle-bars" aria-hidden="true"><i></i><i></i></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="#matrix">Version matrix</a>
+        <a href="#methods">Methods</a>
+        <a href="#goldhen">GoldHEN</a>
+        <a href="#safety">Safety</a>
+        <a href="#sources">Sources</a>
+        <a class="nav-cta" href="index.html">
+          <span class="nav-cta-dot" aria-hidden="true"></span>
+          Open mod host
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ============================== HERO / FINDER ============================== -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow hero-glow-a"></div>
+        <div class="hero-glow hero-glow-b"></div>
+        <div class="hero-grid"></div>
+      </div>
+
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="hero-kicker">
+            <span class="kicker-dot" aria-hidden="true"></span>
+            PS4 exploit atlas
+            <span class="kicker-sep" aria-hidden="true">/</span>
+            Firmware 9.00 → 14.04
+          </p>
+
+          <h1 class="hero-title" id="hero-title">
+            Know your firmware.
+            <span class="hero-title-accent">Find its way in.</span>
+          </h1>
+
+          <p class="hero-lede">
+            kyzok maps every public PS4 exploit route from <strong>9.00 through 14.04</strong> — browser chains, wired PPPwn, disc-based BD-JB, and the 14.04 one-button HEN. This page is the field guide: pick a version to read the path, payload and caveats. To actually run the chain on your console, open the <a href="index.html"><strong>local mod host</strong></a>.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="index.html">
+              Open the mod host
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <button class="btn btn-secondary" id="hero-detect" type="button">
+              <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+                <circle cx="10" cy="10" r="6.25" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="10" cy="10" r="2" fill="currentColor"/>
+                <path d="M10 1.5v2.6M10 15.9v2.6M1.5 10h2.6M15.9 10h2.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+              Detect my firmware
+            </button>
+            <a class="btn btn-ghost" href="#matrix">
+              Browse all 27 versions
+            </a>
+          </div>
+
+          <ul class="hero-facts" aria-label="Snapshot facts">
+            <li>
+              <span class="fact-key">Snapshot</span>
+              <span class="fact-val">Dec 17, 2026</span>
+            </li>
+            <li>
+              <span class="fact-key">Coverage</span>
+              <span class="fact-val">27 retail versions</span>
+            </li>
+            <li>
+              <span class="fact-key">Payload</span>
+              <span class="fact-val">GoldHEN v2.4b19</span>
+            </li>
+          </ul>
+
+          <p class="hero-disclaimer">
+            Independent and unofficial. Educational use on consoles you own. No piracy, no PSN while jailbroken.
+          </p>
+        </div>
+
+        <!-- Firmware finder card -->
+        <aside class="finder-card" id="finder" aria-labelledby="finder-title">
+          <div class="finder-ruler" aria-hidden="true"></div>
+          <div class="finder-corner finder-corner-tl" aria-hidden="true"></div>
+          <div class="finder-corner finder-corner-br" aria-hidden="true"></div>
+
+          <div class="finder-head">
+            <div>
+              <p class="eyebrow eyebrow-tight"><span class="eyebrow-index">01</span> Firmware finder</p>
+              <h2 class="finder-title" id="finder-title">What’s on your PS4?</h2>
+            </div>
+            <span class="finder-reticle" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" focusable="false">
+                <circle cx="24" cy="24" r="18" stroke="currentColor" stroke-opacity=".28" stroke-width="1.2" stroke-dasharray="2 4"/>
+                <circle cx="24" cy="24" r="10.5" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/>
+                <circle cx="24" cy="24" r="3.2" fill="currentColor"/>
+                <path d="M24 2v8M24 38v8M2 24h8M38 24h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </div>
+
+          <div class="detect-banner" id="detect-banner" data-source="preview" role="status" aria-live="polite">
+            <span class="detect-dot" aria-hidden="true"></span>
+            <span class="detect-text" id="detect-text">Checking this browser for a PS4 User-Agent…</span>
+            <button class="text-btn" id="rescan-btn" type="button">Rescan</button>
+          </div>
+
+          <div class="finder-display" id="finder-display">
+            <div class="finder-version-wrap">
+              <span class="finder-version-label">PS4 firmware</span>
+              <output class="finder-version" id="finder-version" for="fw-select" aria-live="polite">14.04</output>
+            </div>
+            <div class="finder-status-wrap">
+              <span class="status-pill" id="finder-status" data-status="experimental">New · experimental</span>
+              <span class="finder-status-note" id="finder-status-note">Released December 16, 2026</span>
+            </div>
+          </div>
+
+          <div class="finder-controls">
+            <label class="field-label" for="fw-select">Select your exact version</label>
+            <div class="select-wrap">
+              <select class="fw-select" id="fw-select">
+                <optgroup label="Firmware 9.xx">
+                  <option value="9.00">9.00</option>
+                  <option value="9.03">9.03</option>
+                  <option value="9.04">9.04</option>
+                  <option value="9.50">9.50</option>
+                  <option value="9.51">9.51</option>
+                  <option value="9.60">9.60</option>
+                </optgroup>
+                <optgroup label="Firmware 10.xx">
+                  <option value="10.00">10.00</option>
+                  <option value="10.01">10.01</option>
+                  <option value="10.50">10.50</option>
+                  <option value="10.70">10.70</option>
+                  <option value="10.71">10.71</option>
+                </optgroup>
+                <optgroup label="Firmware 11.xx">
+                  <option value="11.00">11.00</option>
+                  <option value="11.02">11.02</option>
+                  <option value="11.50">11.50</option>
+                  <option value="11.52">11.52</option>
+                </optgroup>
+                <optgroup label="Firmware 12.xx">
+                  <option value="12.00">12.00</option>
+                  <option value="12.02">12.02</option>
+                  <option value="12.50">12.50</option>
+                  <option value="12.52">12.52</option>
+                </optgroup>
+                <optgroup label="Firmware 13.xx">
+                  <option value="13.00">13.00</option>
+                  <option value="13.02">13.02</option>
+                  <option value="13.04">13.04</option>
+                  <option value="13.50">13.50</option>
+                  <option value="13.52">13.52</option>
+                </optgroup>
+                <optgroup label="Firmware 14.xx">
+                  <option value="14.00">14.00</option>
+                  <option value="14.02">14.02</option>
+                  <option value="14.04" selected>14.04</option>
+                </optgroup>
+                <optgroup label="Outside kyzok v1 scope">
+                  <option value="14.05">14.05 — no public method</option>
+                </optgroup>
+              </select>
+              <span class="select-chevron" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none" focusable="false"><path d="M5 7.5l5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+
+            <div class="quick-picks" aria-label="Quick picks">
+              <span class="quick-label">Jump to</span>
+              <button class="chip" type="button" data-fw="9.00">9.00</button>
+              <button class="chip" type="button" data-fw="11.00">11.00</button>
+              <button class="chip" type="button" data-fw="12.02">12.02</button>
+              <button class="chip" type="button" data-fw="13.52">13.52</button>
+              <button class="chip" type="button" data-fw="14.02">14.02</button>
+              <button class="chip" type="button" data-fw="14.04">14.04</button>
+            </div>
+
+            <form class="other-form" id="other-form" novalidate>
+              <label class="sr-only" for="fw-other">Check another firmware version</label>
+              <input class="other-input" id="fw-other" name="fw-other" type="text" inputmode="decimal" autocomplete="off" placeholder="Other version, e.g. 14.05" maxlength="5" aria-describedby="other-help other-error">
+              <button class="btn btn-ghost btn-small" type="submit">Check</button>
+            </form>
+            <p class="field-help" id="other-help">Two decimals, please. 14.05 is shown as unsupported; anything outside 9.00–14.04 is outside kyzok v1.</p>
+            <p class="form-error" id="other-error" role="alert" hidden></p>
+          </div>
+
+          <div class="finder-foot">
+            <span><i class="foot-dot" aria-hidden="true"></i> 27 versions mapped</span>
+            <span>Auto-detect reads the PS4 User-Agent locally</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== STATS STRIP ============================== -->
+    <section class="stats-strip" aria-label="kyzok at a glance">
+      <div class="container stats-grid">
+        <div class="stat">
+          <span class="stat-value">27</span>
+          <span class="stat-label">versions mapped</span>
+          <span class="stat-sub">Every retail release from 9.00 to 14.04 — no gaps.</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">4</span>
+          <span class="stat-label">entry types</span>
+          <span class="stat-sub">Browser · wired PPPwn · BD-JB disc · local 1404 host.</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">v2.4b19</span>
+          <span class="stat-label">latest GoldHEN</span>
+          <span class="stat-sub">Released Dec 16, 2026. Adds 14.04 plus 6.xx support.</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value">14.04</span>
+          <span class="stat-label">newest public path</span>
+          <span class="stat-sub">One day old at this snapshot — treat it as experimental.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== ROUTE ============================== -->
+    <section class="section route-section" id="route" aria-labelledby="route-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-main">
+            <p class="kicker"><span class="kicker-index">02</span> Your route</p>
+            <h2 class="section-title" id="route-heading"><span id="route-heading-prefix">Your route for</span> <span class="accent" id="route-heading-fw">14.04</span></h2>
+          </div>
+          <p class="section-lede" id="route-lede">Change the firmware in the finder above and this whole section rewrites itself: primary path, payload, fallbacks and runbook.</p>
+        </div>
+
+        <div class="route-content" id="route-content">
+          <!-- Populated by assets/js/app.js -->
+        </div>
+        <noscript>
+          <div class="noscript-card">
+            <h3>JavaScript is needed for the live route</h3>
+            <p>The firmware finder and route cards are generated in your browser. Enable JavaScript to use them, or jump to the <a href="#matrix">static method overview</a> and <a href="#goldhen">GoldHEN notes</a> below.</p>
+          </div>
+        </noscript>
+      </div>
+    </section>
+
+    <!-- ============================== MATRIX ============================== -->
+    <section class="section matrix-section" id="matrix" aria-labelledby="matrix-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-main">
+            <p class="kicker"><span class="kicker-index">03</span> Version matrix</p>
+            <h2 class="section-title" id="matrix-heading">Every version. <span class="accent">No gaps.</span></h2>
+          </div>
+          <p class="section-lede">All 27 retail PS4 firmwares in the 9.00–14.04 window, with the recommended route, other public paths, and GoldHEN status. Pick any row to load it above.</p>
+        </div>
+
+        <div class="matrix-toolbar">
+          <div class="filter-tabs" id="series-filters" role="group" aria-label="Filter firmware by series">
+            <button class="filter-tab is-active" type="button" data-series="all" aria-pressed="true">All <span>27</span></button>
+            <button class="filter-tab" type="button" data-series="9" aria-pressed="false">9.xx <span>6</span></button>
+            <button class="filter-tab" type="button" data-series="10" aria-pressed="false">10.xx <span>5</span></button>
+            <button class="filter-tab" type="button" data-series="11" aria-pressed="false">11.xx <span>4</span></button>
+            <button class="filter-tab" type="button" data-series="12" aria-pressed="false">12.xx <span>4</span></button>
+            <button class="filter-tab" type="button" data-series="13" aria-pressed="false">13.xx <span>5</span></button>
+            <button class="filter-tab" type="button" data-series="14" aria-pressed="false">14.xx <span>3</span></button>
+          </div>
+          <label class="search-box" for="matrix-search">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <circle cx="9" cy="9" r="5.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M13.2 13.2L17 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span class="sr-only">Filter firmware</span>
+            <input id="matrix-search" type="search" placeholder="Filter by version or route…" autocomplete="off">
+          </label>
+        </div>
+
+        <div class="matrix-meta">
+          <span id="matrix-count" role="status" aria-live="polite">Showing 27 of 27 versions</span>
+          <span class="matrix-hint">Tap a version to inspect its route above.</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="fw-table" id="fw-table">
+            <caption class="sr-only">PS4 firmware versions from 9.00 to 14.04 with recommended exploit route, alternatives, GoldHEN support and status</caption>
+            <thead>
+              <tr>
+                <th scope="col">Firmware</th>
+                <th scope="col">Recommended route</th>
+                <th scope="col">Also available</th>
+                <th scope="col">GoldHEN</th>
+                <th scope="col">Signal</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-body">
+              <!-- Populated by assets/js/app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <p class="table-footnote">
+          <strong>How to read this:</strong> “Recommended” is the default or lowest-friction public path in the sources we track. “Also available” lists other documented entry paths, not required steps. GoldHEN is the payload loaded after an entry point reaches the kernel. <a href="#sources">See sources</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================== METHODS ============================== -->
+    <section class="section methods-section" id="methods" aria-labelledby="methods-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-main">
+            <p class="kicker"><span class="kicker-index">04</span> Methods</p>
+            <h2 class="section-title" id="methods-heading">Four ways in. <span class="accent">One payload layer.</span></h2>
+          </div>
+          <p class="section-lede">An exploit gets code into the kernel. HEN sits on top and unlocks homebrew. Keeping those roles straight avoids most bad guides.</p>
+        </div>
+
+        <!-- Stack diagram -->
+        <div class="stack-flow" aria-label="How a PS4 exploit stack fits together">
+          <div class="stack-step">
+            <span class="stack-num">01</span>
+            <strong>Entry point</strong>
+            <p>Browser WebKit · PPPwn over Ethernet · BD-JB Blu-ray disc · 1404hen local PC host</p>
+          </div>
+          <div class="stack-arrow" aria-hidden="true">
+            <svg viewBox="0 0 44 20" fill="none" focusable="false"><path d="M2 10h38M32 4l8 6-8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="stack-step">
+            <span class="stack-num">02</span>
+            <strong>Kernel exploit</strong>
+            <p>Lapse · Afterglow · Netctrl · Relapse · Blackpool — turns userland access into kernel read/write.</p>
+          </div>
+          <div class="stack-arrow" aria-hidden="true">
+            <svg viewBox="0 0 44 20" fill="none" focusable="false"><path d="M2 10h38M32 4l8 6-8 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="stack-step stack-step-accent">
+            <span class="stack-num">03</span>
+            <strong>Payload (HEN)</strong>
+            <p>GoldHEN v2.4b19 is the current payload for all 27 versions. Original 1404hen bundles a HEN 2.2.0 blob instead.</p>
+          </div>
+        </div>
+
+        <!-- Method cards -->
+        <div class="methods-grid">
+          <article class="method-card">
+            <div class="method-top">
+              <span class="method-icon method-icon-browser" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" focusable="false">
+                  <rect x="4" y="6" width="24" height="20" rx="3.5" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M4 12h24" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="11.5" cy="9" r="1" fill="currentColor"/>
+                  <path d="M13 17l-3 2.5 3 2.5M19 17l3 2.5-3 2.5M16.8 16l-1.6 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <span class="method-badge">Browser</span>
+            </div>
+            <h3 class="method-title">WebKit chains</h3>
+            <p class="method-coverage">All 27 versions <span>· direct on 9.00–14.02 · local PC page on 14.04</span></p>
+            <p class="method-body">The PS4 browser parses a WebKit bug, a kernel exploit finishes the job, and the host loads the payload. It needs no extra hardware beyond a network connection, or a PC on the same LAN for local hosts.</p>
+            <ul class="method-list">
+              <li><strong>9.00–9.60</strong> PSFree + Lapse</li>
+              <li><strong>10.00–14.02</strong> Wobkot + Afterglow (kyzok default)</li>
+              <li><strong>12.50–13.52</strong> also Slopkit + Relapse; 12.50–13.00 also Netctrl</li>
+              <li><strong>14.04</strong> local 1404hen host (Slopkit + Blackpool)</li>
+            </ul>
+          </article>
+
+          <article class="method-card">
+            <div class="method-top">
+              <span class="method-icon method-icon-wired" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" focusable="false">
+                  <path d="M8 8v7a8 8 0 0016 0V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M5 6h6v4H5zM21 6h6v4h-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M16 23v4M11 27h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="method-badge method-badge-wired">Wired · Ethernet</span>
+            </div>
+            <h3 class="method-title">PPPwn</h3>
+            <p class="method-coverage">9.00–11.00 <span>· 12 in-scope versions · not browser</span></p>
+            <p class="method-body">TheFlow’s PPPoE bug triggers from the network stack instead of the browser. The PS4 talks to a PC, laptop, Raspberry Pi or router-class device over an Ethernet cable; a GoldHEN-compatible stage2 finishes the load.</p>
+            <ul class="method-list">
+              <li>Requires Ethernet — Wi-Fi is not enough</li>
+              <li>Does not exist for 11.02 or anything newer</li>
+              <li><a href="https://github.com/TheOfficialFloW/PPPwn" target="_blank" rel="noopener noreferrer">TheOfficialFloW/PPPwn</a> · <a href="https://github.com/SiSTR0/PPPwn" target="_blank" rel="noopener noreferrer">GoldHEN stage2</a></li>
+            </ul>
+          </article>
+
+          <article class="method-card">
+            <div class="method-top">
+              <span class="method-icon method-icon-disc" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" focusable="false">
+                  <circle cx="16" cy="16" r="11" stroke="currentColor" stroke-width="1.8"/>
+                  <circle cx="16" cy="16" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M16 5v4M26.2 19.5l-3.8-1.2M7 21.8l3.7-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="method-badge method-badge-disc">Disc · Blu-ray</span>
+            </div>
+            <h3 class="method-title">BD-JB</h3>
+            <p class="method-coverage">9.00–13.00 + 14.00 <span>· disc-based alternative</span></p>
+            <p class="method-body">A Blu-ray Java (BD-J) exploit runs from a burned disc instead of a browser. It is an entry point, not a HEN. Lapse-based ISOs cover 9.00–12.02, the exploit chart lists BD-JB through 13.00, and Bonk brings a disc path to 14.00. There is no disc path for 14.02 or 14.04.</p>
+            <ul class="method-list">
+              <li>Needs a Blu-ray burner and blank BD-R media</li>
+              <li>Useful when the browser is unreliable or offline</li>
+              <li><a href="https://consolemods.org/wiki/PS4:BD-JB" target="_blank" rel="noopener noreferrer">BD-JB guide on ConsoleMods</a></li>
+            </ul>
+          </article>
+
+          <article class="method-card method-card-1404">
+            <div class="method-top">
+              <span class="method-icon method-icon-hen" aria-hidden="true">
+                <svg viewBox="0 0 32 32" fill="none" focusable="false">
+                  <rect x="5" y="8" width="22" height="16" rx="4" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M10 13v6M7 16h6M19.5 14h.01M23 18h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="method-badge method-badge-hen">Local PC host + browser</span>
+            </div>
+            <h3 class="method-title">1404hen one-button HEN</h3>
+            <p class="method-coverage">14.04 only <span>· new · experimental</span></p>
+            <p class="method-body">SaudiDos’s 14.04 package runs a Python 3 server on a PC on the same LAN. The PS4 browser opens the page and one press of JB walks seven gated commands from WebKit down to the HEN blob. One press per cold boot.</p>
+            <ul class="method-list">
+              <li>Original repo bundles a <strong>HEN 2.2.0</strong> blob</li>
+              <li><strong>GoldHEN v2.4b19</strong> support arrives through WebKitty’s 14.04 route or community hosts</li>
+              <li><a href="https://github.com/saudid0s/1404hen" target="_blank" rel="noopener noreferrer">SaudiDos/1404hen</a></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="roles-note">
+          <div class="roles-note-mark" aria-hidden="true">i</div>
+          <div>
+            <h3>HEN is not an entry point.</h3>
+            <p>A Homebrew Enabler like GoldHEN only works after a userland and kernel exploit have already run. “Install GoldHEN on 14.05” is therefore not a thing — there is no entry point to carry it. On 14.04, the original 1404hen repo and the GoldHEN v2.4b19 builds are also separate pieces that arrived on the same day.</p>
+          </div>
+          <a class="text-link" href="#goldhen">What’s new in GoldHEN v2.4b19 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== GOLDHEN ============================== -->
+    <section class="section goldhen-section" id="goldhen" aria-labelledby="goldhen-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-main">
+            <p class="kicker"><span class="kicker-index">05</span> Payload · Latest update</p>
+            <h2 class="section-title" id="goldhen-heading">GoldHEN <span class="accent">v2.4b19</span> is the current payload.</h2>
+          </div>
+          <p class="section-lede">Released December 16, 2026 — the same day as the public 14.04 HEN. It is the first GoldHEN build listed for 14.04, and it keeps support for every version kyzok tracks.</p>
+        </div>
+
+        <div class="goldhen-grid">
+          <article class="goldhen-feature">
+            <div class="goldhen-feature-head">
+              <div>
+                <span class="ribbon">Latest update</span>
+                <p class="goldhen-date">December 16, 2026 · beta</p>
+                <h3 class="goldhen-version">v2.4b19</h3>
+              </div>
+              <div class="goldhen-chip-stack" aria-label="Headline additions">
+                <span class="goldhen-chip">14.04 support</span>
+                <span class="goldhen-chip">6.xx support</span>
+                <span class="goldhen-chip">Plugin Manager</span>
+              </div>
+            </div>
+
+            <div class="goldhen-support">
+              <div class="goldhen-support-copy">
+                <span class="mini-label">Supported in kyzok’s scope</span>
+                <strong>All 27 versions · 9.00 → 14.04</strong>
+              </div>
+              <div class="version-ruler" aria-hidden="true">
+                <span>9.00</span><span>10.00</span><span>11.00</span><span>12.00</span><span>13.00</span><span>14.00</span><span class="is-latest">14.04</span>
+              </div>
+              <p class="goldhen-support-note">The official supported list also covers 5.05 / 5.07, 6.00–8.52, and adds 6.00, 6.02, 6.20, 6.50, 6.51 and 6.70 in this build. It stops at 14.04 — not 14.05.</p>
+            </div>
+
+            <div class="goldhen-changelog">
+              <h4>What changed in v2.4b19</h4>
+              <ul class="check-list">
+                <li>Added support for firmware <strong>14.04</strong> plus 6.00, 6.02, 6.20, 6.50, 6.51 and 6.70.</li>
+                <li>Added a <strong>Plugin Manager</strong> for installing and managing plugins.</li>
+                <li>Added the <strong>GoldHEN menu to the Quick Menu</strong>.</li>
+                <li>Added <strong>Auto GoToHome</strong> to jump back to the Home screen.</li>
+                <li>Added <strong>TeeKay87’s HEN Cheats Collection</strong> as a Cheat Net source.</li>
+                <li>Added a button to <strong>force updates</strong> of cheats, patches and plugins, with a progress bar.</li>
+                <li>Added new <strong>NTP servers</strong>.</li>
+              </ul>
+            </div>
+
+            <div class="goldhen-cta">
+              <a class="btn btn-primary" href="https://github.com/GoldHEN/GoldHEN/releases" target="_blank" rel="noopener noreferrer">
+                GoldHEN releases
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M6 14L14 6M8 6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+              <a class="btn btn-secondary" href="https://ko-fi.com/sistro/shop" target="_blank" rel="noopener noreferrer">
+                SiSTRo’s Ko-fi shop
+                <svg class="btn-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false"><path d="M6 14L14 6M8 6h6v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
+            <p class="distribution-note">
+              <strong>Where to get it:</strong> the public GitHub release feed still ends at <strong>v2.4b18</strong> (October 28, 2024). Newer betas, including v2.4b19, are distributed through SiSTRo’s Ko-fi shop. Use official SiSTRo builds; avoid repacks that promise unofficial firmware support.
+            </p>
+          </article>
+
+          <aside class="goldhen-side">
+            <article class="timeline-card">
+              <p class="mini-label">How we got here</p>
+              <h3>GoldHEN’s 14.x run</h3>
+              <ol class="timeline">
+                <li class="timeline-item">
+                  <span class="timeline-date">Oct 28, 2024</span>
+                  <strong>v2.4b18</strong>
+                  <p>Last build on the official GitHub feed. Adds 10.50, 10.70 and 10.71.</p>
+                </li>
+                <li class="timeline-item">
+                  <span class="timeline-date">Nov 2026</span>
+                  <strong>v2.4b18.13</strong>
+                  <p>Adds 14.00 support as the public browser path lands.</p>
+                </li>
+                <li class="timeline-item">
+                  <span class="timeline-date">Nov 2026</span>
+                  <strong>v2.4b18.14</strong>
+                  <p>Adds 14.02 support after Afterglow reaches that firmware.</p>
+                </li>
+                <li class="timeline-item is-current">
+                  <span class="timeline-date">Dec 16, 2026</span>
+                  <strong>v2.4b19</strong>
+                  <p>Adds 14.04 and 6.00–6.70, plus Plugin Manager and Quick Menu access.</p>
+                </li>
+              </ol>
+            </article>
+
+            <article class="payload-note-card">
+              <span class="payload-note-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" focusable="false"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <h3>Payload, not entry point</h3>
+                <p>GoldHEN needs a kernel exploit first. Hosts such as WebKitty bundle it with the matching chain so one page can do both.</p>
+              </div>
+            </article>
+          </aside>
+        </div>
+
+        <div class="goldhen-capabilities" aria-label="GoldHEN core capabilities">
+          <div class="capability">
+            <span class="capability-k">01</span>
+            <h3>Homebrew enabler</h3>
+            <p>Runs unsigned homebrew and enables Debug Settings, package installation and external storage features.</p>
+          </div>
+          <div class="capability">
+            <span class="capability-k">02</span>
+            <h3>Network servers</h3>
+            <p>FTP on port 2121, BinLoader on 9090 and Klog on 3232 for moving payloads and files around a trusted LAN.</p>
+          </div>
+          <div class="capability">
+            <span class="capability-k">03</span>
+            <h3>Plugins &amp; cheats</h3>
+            <p>Plugin support, a built-in cheat menu, FPS counter, Title ID label and scanline overlay.</p>
+          </div>
+          <div class="capability">
+            <span class="capability-k">04</span>
+            <h3>Quality of life</h3>
+            <p>Firmware update blocking, rest-mode support, Remote Play enabler, UART enabler and CMOS error fix.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== SAFETY ============================== -->
+    <section class="section safety-section" id="safety" aria-labelledby="safety-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-main">
+            <p class="kicker"><span class="kicker-index">06</span> Safety &amp; reality check</p>
+            <h2 class="section-title" id="safety-heading">Read this <span class="accent">before you press go.</span></h2>
+          </div>
+          <p class="section-lede">Kernel-level code deserves respect. None of this is permanent, none of it is risk-free, and the newest path has the thinnest track record.</p>
+        </div>
+
+        <div class="safety-grid">
+          <article class="safety-card">
+            <span class="safety-num">01</span>
+            <h3>Temporary by design</h3>
+            <p>Every route catalogued here is software-only and non-persistent. After a full power-off you rerun the host from scratch. Treat any “permanent PS4 jailbreak” offer for these firmwares as a red flag.</p>
+          </article>
+          <article class="safety-card">
+            <span class="safety-num">02</span>
+            <h3>Kernel exploits can panic</h3>
+            <p>Failed attempts can freeze the browser, restart the console or leave it unstable until a reboot. Close games, back up saves you care about, and don’t interrupt a chain while it is running.</p>
+          </article>
+          <article class="safety-card">
+            <span class="safety-num">03</span>
+            <h3>Stay off PSN</h3>
+            <p>Don’t sign in to PlayStation Network while a console is jailbroken. Online services can detect modified state, and account bans are a real risk. Keep an offline profile for homebrew.</p>
+          </article>
+          <article class="safety-card">
+            <span class="safety-num">04</span>
+            <h3>Do not update</h3>
+            <p>If your console is on 14.02 or lower, updating only takes you to 14.05, where nothing is public. On 14.04, the same applies. Disable automatic updates before touching any exploit.</p>
+          </article>
+          <article class="safety-card">
+            <span class="safety-num">05</span>
+            <h3>Trust upstream, not random mirrors</h3>
+            <p>Prefer the upstream GitHub projects linked here. 14.04 community hosts are third-party and unreviewed; 1404hen’s local server accepts commands from your LAN. Never expose an exploit server to the internet or type PSN credentials into a host.</p>
+          </article>
+          <article class="safety-card">
+            <span class="safety-num">06</span>
+            <h3>No piracy</h3>
+            <p>kyzok documents public research and homebrew only. It links to no game backups, licence bypasses or pirated packages. Use homebrew, and back up only content you legally own.</p>
+          </article>
+        </div>
+
+        <div class="reality-check">
+          <div class="reality-big" aria-hidden="true">
+            <span class="reality-label">Reality check</span>
+            <span class="reality-version">14.04</span>
+            <span class="reality-date">public for 1 day<br>at this snapshot</span>
+          </div>
+          <div class="reality-body">
+            <h3>The newest path is promising — and unfinished.</h3>
+            <ul class="reality-list">
+              <li><strong>The button is fresh.</strong> The 1404hen README says the JB button was exercised against a simulated console, not yet a real PS4; the seven commands it sends are the ones that ran on hardware on December 5, 2026.</li>
+              <li><strong>GoldHEN is a separate layer.</strong> The original repo bundles a HEN 2.2.0 blob. GoldHEN v2.4b19 support for 14.04 arrived the same day through WebKitty’s 14.04 route and community hosts.</li>
+              <li><strong>One press per cold boot.</strong> Don’t refresh, don’t go Back and don’t press JB twice. A second attempt in the same boot cannot work; power-cycle before retrying.</li>
+              <li><strong>No fallback entry point.</strong> PPPwn stops at 11.00 and BD-JB has no 14.04 path. If the 14.04 chain fails for you, waiting is safer than improvising.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== SOURCES ============================== -->
+    <section class="section sources-section" id="sources" aria-labelledby="sources-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-head-main">
+            <p class="kicker"><span class="kicker-index">07</span> Sources</p>
+            <h2 class="section-title" id="sources-heading">Receipts, <span class="accent">not rumors.</span></h2>
+          </div>
+          <p class="section-lede">kyzok v1 is a snapshot taken on December 17, 2026. Every route above comes from public documentation listed here. Scene state moves fast — verify against upstream before you run anything.</p>
+        </div>
+
+        <div class="sources-grid">
+          <a class="source-card" href="https://github.com/ArabPixel/WebKitty" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S01</span>
+            <div class="source-main">
+              <span class="source-publisher">GitHub · ArabPixel</span>
+              <h3>WebKitty README &amp; firmware.js</h3>
+              <p>Supported chains, default routes per firmware, and the Slopkit + Blackpool 14.04 entry added December 16.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://github.com/well0nez/afterglow-web" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S02</span>
+            <div class="source-main">
+              <span class="source-publisher">GitHub · well0nez</span>
+              <h3>afterglow-web</h3>
+              <p>Afterglow kernel exploit for 12.00–14.02, hardware confirmations, 14.00 reliability notes and failure handling.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://github.com/saudid0s/1404hen" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S03</span>
+            <div class="source-main">
+              <span class="source-publisher">GitHub · SaudiDos</span>
+              <h3>1404hen — README &amp; README-1404</h3>
+              <p>14.04 one-button HEN: seven gated commands, HEN 2.2.0 blob, one-press-per-boot rule and testing caveats.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://github.com/GoldHEN/GoldHEN/releases" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S04</span>
+            <div class="source-main">
+              <span class="source-publisher">GitHub · SiSTRo</span>
+              <h3>GoldHEN releases</h3>
+              <p>Official release feed through v2.4b18 (October 28, 2024), plus feature and firmware notes for earlier builds.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://www.biteyourconsole.net/2026/12/16/scena-ps4-rilasciato-goldhen-v2-4b19-con-supporto-per-firmware-14-04-plugin-manager-e-quick-menu/" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S05</span>
+            <div class="source-main">
+              <span class="source-publisher">BiteYourConsole · Dec 16, 2026</span>
+              <h3>GoldHEN v2.4b19 changelog &amp; firmware list</h3>
+              <p>Full supported-firmware list from 5.05 through 14.04 and the complete v2.4b19 changelog.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://onejailbreak.com/blog/goldhen-v2-4b19-adds-ps4-14-04-jailbreak-support/" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S06</span>
+            <div class="source-main">
+              <span class="source-publisher">ONE Jailbreak · Dec 16, 2026</span>
+              <h3>GoldHEN v2.4b19 adds PS4 14.04 support</h3>
+              <p>Release context, Ko-fi distribution and the 14.04 / 6.xx additions.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://onejailbreak.com/blog/ps4-14-04-public-webkit-jailbreak-and-goldhen-hosts/" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S07</span>
+            <div class="source-main">
+              <span class="source-publisher">ONE Jailbreak · Dec 17, 2026</span>
+              <h3>PS4 14.04 public hosts &amp; GoldHEN wrappers</h3>
+              <p>Community 14.04 pages from Karo and zecoxao that package the chain with GoldHEN v2.4b19.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://consolemods.org/wiki/PS4:Exploit_Chart" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S08</span>
+            <div class="source-main">
+              <span class="source-publisher">ConsoleMods Wiki</span>
+              <h3>PS4 Exploit Chart, BD-JB &amp; PPPwn pages</h3>
+              <p>Per-firmware exploit chart, BD-JB disc coverage (9.00–13.00, 14.00) and PPPwn’s 7.00–11.00 range.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://github.com/TheOfficialFloW/PPPwn" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S09</span>
+            <div class="source-main">
+              <span class="source-publisher">GitHub · TheOfficialFloW</span>
+              <h3>PPPwn</h3>
+              <p>The Ethernet-based PPPoE exploit for PS4 firmware 7.00–11.00, with GoldHEN stage2 work by SiSTRo.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://scenegaming.com/en/consoles/ps4" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S10</span>
+            <div class="source-main">
+              <span class="source-publisher">scenegaming · updated Dec 17, 2026</span>
+              <h3>PS4 tracker &amp; 14.04 release coverage</h3>
+              <p>Firmware status tracker, launch-day 1404hen caveats, GoldHEN v2.4b19 summary and 14.05 status.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://bettergamingyt.com/ps4-jailbreak-status" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S11</span>
+            <div class="source-main">
+              <span class="source-publisher">Better Gaming · updated Dec 16, 2026</span>
+              <h3>Which PS4 firmware can be jailbroken?</h3>
+              <p>Independent status tracker used to cross-check browser routes for 7.00–11.00, 11.02–12.02, 12.50–13.52 and 14.02.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+
+          <a class="source-card" href="https://github.com/Al-Azif/psfree-lapse" target="_blank" rel="noopener noreferrer">
+            <span class="source-index">S12</span>
+            <div class="source-main">
+              <span class="source-publisher">GitHub · Al-Azif</span>
+              <h3>PSFree-Lapse</h3>
+              <p>Upstream PSFree + Lapse host behind the recommended 9.00–9.60 browser route.</p>
+            </div>
+            <span class="source-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+
+        <p class="sources-footnote">Snapshot date: December 17, 2026. Third-party links open in a new tab. The kyzok mod host serves a local snapshot of WebKitty (AGPL-3.0, see <a href="KYZOK-PATCHES.md">KYZOK-PATCHES.md</a>) merged into <code>index.html</code> with its bundled GoldHEN payloads under <code>includes/</code> and <code>src/</code>; upstream projects keep their own licenses and credits.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================== FOOTER ============================== -->
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="kyzok v1 — back to top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false">
+              <rect width="32" height="32" rx="9" fill="currentColor"/>
+              <path d="M10.5 8.5v15M10.5 17l7.6-8.5M13.8 14.7L22 23.5" fill="none" stroke="#080b10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-name">kyzok</span>
+          <span class="brand-badge">v1</span>
+        </a>
+        <p>The kyzok v1 field guide and local mod host for public PS4 homebrew entry points, from 9.00 to 14.04.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="index.html">Mod host (run a chain)</a></li>
+          <li><a href="#finder">Firmware check</a></li>
+          <li><a href="#route">Your route</a></li>
+          <li><a href="#matrix">Version matrix</a></li>
+          <li><a href="#methods">Methods</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Reference</h4>
+        <ul>
+          <li><a href="#goldhen">GoldHEN v2.4b19</a></li>
+          <li><a href="#safety">Safety &amp; reality check</a></li>
+          <li><a href="#sources">Sources</a></li>
+          <li><a href="https://github.com/GoldHEN/GoldHEN/releases" target="_blank" rel="noopener noreferrer">GoldHEN releases ↗</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col footer-col-status">
+        <h4>Snapshot</h4>
+        <p><span class="footer-status-dot" aria-hidden="true"></span> Data frozen December 17, 2026</p>
+        <p>Scope: firmware 9.00 → 14.04</p>
+        <p>GoldHEN tracked: v2.4b19</p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>Not affiliated with or endorsed by Sony Interactive Entertainment, GoldHEN, WebKitty, 1404hen or any host maintainer. For educational and preservation use on hardware you own. No piracy; stay off PSN while jailbroken.</p>
+      <a class="footer-top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </footer>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
